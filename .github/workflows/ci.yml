@@ -1,0 +1,23 @@
+name: Static portfolio CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/build.py
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - run: |
+          python -m http.server 8000 --directory dist &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for i in {1..20}; do curl -fsS http://localhost:8000 >/dev/null && break; sleep 1; done
+          python tests/smoke.py
