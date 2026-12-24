@@ -3,77 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore destinos nacionais e internacionais no protótipo de viagens MK GO! TRIP.">
-  <title>MK GO! TRIP | Explore novos destinos</title>
-  <link rel="stylesheet" href="css/portfolio.css">
-  <script src="app.js" defer></script>
+  <meta name="description" content="MK GO! TRIP — catálogo e planejamento demonstrativo de destinos.">
+  <title>Explore novos destinos | MK GO! TRIP</title>
+  <link rel="stylesheet" href="/css/portfolio.css">
+  <script src="/app.js" defer></script>
 </head>
-<body id="inicio">
-  <a class="skip-link" href="#pacotes">Pular para destinos</a>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <header class="header">
-    <a href="#inicio" class="brand">MK <span>GO!</span> TRIP</a>
-    <nav aria-label="Navegação principal"><a href="#empresa">Sobre</a><a href="#pacotes">Destinos</a><a href="#saibamais">Interesse</a></nav>
+    <a href="/" class="brand" aria-label="MK GO! TRIP, início">MK <span>GO!</span> TRIP</a>
+    <nav aria-label="Navegação principal"><a href="/" aria-current="page">Início</a><a href="/destinos/">Destinos</a><a href="/comparar/">Comparar</a><a href="/planejar/">Planejar</a><a href="/sobre/">Sobre</a></nav>
   </header>
-  <main>
-    <section class="hero" id="empresa">
-      <div>
-        <p class="eyebrow">PROTÓTIPO DE VIAGENS</p>
-        <h1>O mundo é seu próximo destino.</h1>
-        <p>Descubra lugares nacionais e internacionais para inspirar a sua próxima aventura.</p>
-        <a class="button" href="#pacotes">Explorar destinos</a>
-      </div>
-      <img src="css/img/pexels-florencia-potter-351283.jpg" alt="" class="hero__image" fetchpriority="high">
-    </section>
-    <section id="pacotes" class="section">
-      <p class="eyebrow">ENCONTRE SUA INSPIRAÇÃO</p>
-      <h2>Escolha seu próximo destino</h2>
-      <p>Explore a seleção de destinos do projeto original.</p>
-      <div class="filter" hidden>
-        <label for="busca">Buscar destino<input type="search" id="busca" placeholder="Ex.: São Paulo"></label>
-        <label for="categoria">Categoria<select id="categoria"><option value="todos">Todos</option><option value="nacional">Nacional</option><option value="internacional">Internacional</option></select></label>
-      </div>
-      <p id="resultado" role="status" aria-live="polite">6 destinos disponíveis.</p>
-      <div class="cards">
-        <article class="card" data-category="internacional">
-          <img src="css/img/pexels-jeswin-thomas-1007426.jpg" alt="" loading="lazy">
-          <div><p class="tag">Internacional</p><h3>Índia</h3><p>Diversidade e cultura em um país singular.</p><a class="interest" href="#saibamais" aria-label="Tenho interesse em Índia">Tenho interesse</a></div>
-        </article>
-        <article class="card" data-category="internacional">
-          <img src="css/img/pexels-roberto-vivancos-2190283.jpg" alt="" loading="lazy">
-          <div><p class="tag">Internacional</p><h3>New York</h3><p>Da Times Square à Broadway, e muito mais.</p><a class="interest" href="#saibamais" aria-label="Tenho interesse em New York">Tenho interesse</a></div>
-        </article>
-        <article class="card" data-category="internacional">
-          <img src="css/img/pexels-dominika-gregušová-672532.jpg" alt="" loading="lazy">
-          <div><p class="tag">Internacional</p><h3>Londres</h3><p>Uma capital cheia de história e cultura.</p><a class="interest" href="#saibamais" aria-label="Tenho interesse em Londres">Tenho interesse</a></div>
-        </article>
-        <article class="card" data-category="nacional">
-          <img src="css/img/pexels-kaique-rocha-97906.jpg" alt="" loading="lazy">
-          <div><p class="tag">Nacional</p><h3>São Paulo</h3><p>Descubra a energia da Terra da Garoa.</p><a class="interest" href="#saibamais" aria-label="Tenho interesse em São Paulo">Tenho interesse</a></div>
-        </article>
-        <article class="card" data-category="nacional">
-          <img src="css/img/pexels-flo-dahm-1139040.jpg" alt="" loading="lazy">
-          <div><p class="tag">Nacional</p><h3>Fernando de Noronha</h3><p>Um pequeno pedaço do paraíso.</p><a class="interest" href="#saibamais" aria-label="Tenho interesse em Fernando de Noronha">Tenho interesse</a></div>
-        </article>
-        <article class="card" data-category="nacional">
-          <img src="css/img/pexels-florencia-potter-351283.jpg" alt="" loading="lazy">
-          <div><p class="tag">Nacional</p><h3>Rio de Janeiro</h3><p>Descubra por que é a Cidade Maravilhosa.</p><a class="interest" href="#saibamais" aria-label="Tenho interesse em Rio de Janeiro">Tenho interesse</a></div>
-        </article>
-      </div>
-    </section>
-    <section class="section inquiry" id="saibamais">
-      <div>
-        <p class="eyebrow">PRÓXIMO PASSO</p>
-        <h2>Qual destino chamou sua atenção?</h2>
-        <p>Simule o envio de interesse. Este formulário é demonstrativo: não envia, armazena ou compartilha dados.</p>
-      </div>
-      <form id="interesse" hidden>
-        <label for="destino">Destino<select id="destino" required><option value="">Selecione um destino</option></select></label>
-        <button class="button" type="submit">Simular interesse</button>
-        <p id="mensagem" role="status" aria-live="polite"></p>
-      </form>
-      <noscript><p>Ative o JavaScript para testar a seleção de destinos.</p></noscript>
-    </section>
-  </main>
+  <main id="conteudo" tabindex="-1"><section class="hero">
+  <div><p class="eyebrow">MK GO! TRIP / EXPLORE</p><h1>O mundo é seu próximo destino.</h1>
+  <p>Descubra seis cenários, compare ideias e construa um plano de viagem de acordo com o seu ritmo.</p>
+  <a class="button" href="/destinos/">Explorar destinos <span aria-hidden="true">→</span></a></div>
+  <img src="/css/img/pexels-florencia-potter-351283.jpg" alt="" class="hero__image" fetchpriority="high"></section>
+  <section class="section"><p class="eyebrow">COMECE A EXPLORAR</p><h2>Da inspiração ao planejamento.</h2>
+  <div class="path-grid"><a class="path-card" href="/destinos/"><span>01 / EXPLORAR</span><h3>Catálogo de destinos</h3><p>Filtre opções nacionais e internacionais e abra uma página para cada lugar.</p></a>
+  <a class="path-card" href="/comparar/"><span>02 / COMPARAR</span><h3>Compare sua seleção</h3><p>Salve até três destinos nesta sessão para comparar ideias e estilos.</p></a>
+  <a class="path-card" href="/planejar/"><span>03 / PLANEJAR</span><h3>Monte um plano</h3><p>Escolha duração, orçamento próprio e ritmo de viagem.</p></a></div></section><aside class="notice"><strong>Viagens imaginadas, planejamento de verdade.</strong><p>Este é um protótipo educacional. Não fornece preços atuais, disponibilidades, reservas, exigências de viagem ou recomendações oficiais. Confira fontes responsáveis antes de organizar uma viagem real.</p></aside></main>
   <footer><span>MK GO! TRIP · Projeto de portfólio</span><span>© Michaela Galbiati</span></footer>
 </body>
 </html>
