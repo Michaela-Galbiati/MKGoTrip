@@ -35,7 +35,7 @@ def page(title, body, current):
     <nav aria-label="Navegação principal">{nav}</nav>
   </header>
   <main id="conteudo" tabindex="-1">{body}</main>
-  <footer><span>MK GO! TRIP · Projeto de portfólio</span><span>© Michaela Galbiati</span></footer>
+  <footer><div><strong class="footer-brand">MK GO! TRIP</strong><p>Explore. Compare. Planeje.</p></div><div><a href="/destinos/">Destinos</a> · <a href="/planejar/">Seu plano</a><p>Projeto de portfólio · © Michaela Galbiati</p></div></footer>
 </body>
 </html>
 '''
@@ -57,35 +57,38 @@ def intro(kicker, title, text):
 
 def home():
     return f'''<section class="hero">
-  <div><p class="eyebrow">MK GO! TRIP / EXPLORE</p><h1>O mundo é seu próximo destino.</h1>
+  <img src="/css/img/{HERO_IMG}" alt="" class="hero__image" fetchpriority="high">
+  <div class="hero-shade"></div><div class="hero-inner"><p class="eyebrow">O MUNDO, NO SEU RITMO</p><h1>O mundo é seu próximo destino.</h1>
   <p>Descubra seis cenários, compare ideias e construa um plano de viagem de acordo com o seu ritmo.</p>
   <a class="button" href="/destinos/">Explorar destinos <span aria-hidden="true">→</span></a></div>
-  <img src="/css/img/{HERO_IMG}" alt="" class="hero__image" fetchpriority="high"></section>
-  <section class="section"><p class="eyebrow">COMECE A EXPLORAR</p><h2>Da inspiração ao planejamento.</h2>
-  <div class="path-grid"><a class="path-card" href="/destinos/"><span>01 / EXPLORAR</span><h3>Catálogo de destinos</h3><p>Filtre opções nacionais e internacionais e abra uma página para cada lugar.</p></a>
-  <a class="path-card" href="/comparar/"><span>02 / COMPARAR</span><h3>Compare sua seleção</h3><p>Salve até três destinos nesta sessão para comparar ideias e estilos.</p></a>
-  <a class="path-card" href="/planejar/"><span>03 / PLANEJAR</span><h3>Monte um plano</h3><p>Escolha duração, orçamento próprio e ritmo de viagem.</p></a></div></section>{notice()}'''
+  <span class="hero-caption">BRASIL · RIO DE JANEIRO</span></section>
+  <section class="section edition"><div class="edition-heading"><div><p class="eyebrow">O MAPA É SEU</p><h2>Para onde a curiosidade te leva?</h2></div><a class="interest" href="/destinos/">Ver todos os destinos →</a></div>
+  <div class="editorial-grid"><a href="/destinos/india/" class="editorial-feature"><img src="/css/img/{DESTINATIONS[0][3]}" alt="" loading="lazy"><div><span>01 / FORA DO BRASIL</span><h3>Índia</h3><p>Cultura em diferentes ritmos →</p></div></a>
+  <div class="editorial-side"><a href="/destinos/new-york/" class="editorial-small"><img src="/css/img/{DESTINATIONS[1][3]}" alt="" loading="lazy"><div><span>02 / CIDADE</span><h3>New York</h3><p>Uma metrópole de possibilidades →</p></div></a>
+  <a href="/destinos/fernando-de-noronha/" class="editorial-small"><img src="/css/img/{DESTINATIONS[4][3]}" alt="" loading="lazy"><div><span>03 / NATUREZA</span><h3>Fernando de Noronha</h3><p>Natureza como inspiração →</p></div></a></div></div></section>
+  <section class="planning-band"><div><p class="eyebrow">A PRÓXIMA PARADA</p><h2>Da inspiração ao planejamento.</h2><p>Organize a ideia de viagem antes de tomar decisões. Escolha os seus próprios valores e não perca a sua seleção enquanto navega.</p></div>
+  <div class="planning-links"><a href="/comparar/"><span>01</span><div><strong>Compare seus favoritos</strong><p>Até três destinos, lado a lado.</p></div><span aria-hidden="true">→</span></a><a href="/planejar/"><span>02</span><div><strong>Monte seu plano</strong><p>Destino, duração, ritmo e orçamento próprio.</p></div><span aria-hidden="true">→</span></a></div></section>{notice()}'''
 
 def catalog():
-    return f'''<section class="section">
+    return f'''<section class="section catalog-section">
   {intro("01 / EXPLORAR", "Encontre seu próximo destino", "Seis destinos do projeto original, com páginas de inspiração e seleção comparável.")}
   <div class="filter"><label for="busca">Buscar destino<input type="search" id="busca" placeholder="Ex.: São Paulo"></label>
   <label for="categoria">Categoria<select id="categoria"><option value="todos">Todas</option><option value="nacional">Nacional</option><option value="internacional">Internacional</option></select></label></div>
-  <div class="result-line"><p id="resultado" role="status" aria-live="polite">6 destinos disponíveis.</p><a href="/comparar/" class="secondary">Ver seleção (<span data-favorite-count>0</span>)</a></div>
+  <div class="result-line"><p id="resultado" role="status" aria-live="polite">6 destinos disponíveis.</p><a href="/comparar/" class="secondary">Ver seleção <span>(<span data-favorite-count>0</span>)</span></a></div>
   <div class="cards">{''.join(map(card, DESTINATIONS))}</div><p class="session-note" id="selection-status" role="status" aria-live="polite"></p></section>{notice()}'''
 
 def detail(dest):
     slug, name, category, img, subtitle, desc, ideas = dest
     other = [x for x in DESTINATIONS if x[2] == category and x[0] != slug]
     day_items = "".join(f'<li><span>Etapa {i:02}</span><div><h3>{escape(idea)}</h3><p>Reserve flexibilidade para pesquisar e escolher experiências compatíveis com suas preferências.</p></div></li>' for i, idea in enumerate(ideas, 1))
-    return f'''<section class="section">
+    return f'''<section class="section detail-section">
   <a class="interest" href="/destinos/">← Voltar aos destinos</a><div class="detail">
-  <div>{intro(category.upper() + " / DESTINO", name, desc)}<p class="tag">{escape(subtitle)}</p>
+  <div class="detail-copy">{intro(category.upper() + " / DESTINO", name, desc)}<p class="tag">{escape(subtitle)}</p>
   <div class="actions"><a class="button" href="/planejar/?destino={slug}">Planejar este destino</a>
   <button type="button" class="secondary favorite" data-favorite="{slug}" aria-label="Selecionar {escape(name)} para comparar" aria-pressed="false">Comparar</button></div>
   <p class="session-note" id="selection-status" role="status" aria-live="polite"></p></div>
   <img src="/css/img/{img}" alt="" class="detail-image" fetchpriority="high"></div>
-  <div class="panel"><p class="eyebrow">INSPIRAÇÃO DE ROTEIRO</p><h2>Três etapas para imaginar sua viagem</h2><p>Ideias genéricas e ilustrativas de organização, não um itinerário pronto ou confirmação de acesso.</p>
+  <div class="panel itinerary"><p class="eyebrow">INSPIRAÇÃO DE ROTEIRO</p><h2>Três etapas para imaginar sua viagem</h2><p>Ideias genéricas e ilustrativas de organização, não um itinerário pronto ou confirmação de acesso.</p>
   <ol class="steps">{day_items}</ol></div></section>
   <section class="section"><p class="eyebrow">CONTINUE EXPLORANDO</p><h2>Outros destinos da categoria</h2><div class="cards two">{''.join(map(card, other))}</div></section>{notice()}'''
 
@@ -95,7 +98,7 @@ def compare():
     <dl><dt>Estilo de inspiração</dt><dd>{escape(d[6][0])}</dd><dt>Explorar também</dt><dd>{escape(d[6][1])}</dd></dl>
     <a href="/destinos/{d[0]}/" class="interest">Detalhes de {escape(d[1])}</a>
     <button type="button" data-favorite="{d[0]}" class="secondary favorite" aria-label="Remover {escape(d[1])} da comparação" aria-pressed="true">Remover</button></div></article>''' for d in DESTINATIONS)
-    return f'''<section class="section">{intro("02 / COMPARAÇÃO", "Compare os destinos escolhidos", "Selecione até três destinos para visualizar categoria e inspirações de roteiro lado a lado.")}
+    return f'''<section class="section compare-section">{intro("02 / COMPARAÇÃO", "Compare os destinos escolhidos", "Selecione até três destinos para visualizar categoria e inspirações de roteiro lado a lado.")}
     <fieldset class="picker"><legend>Destinos para comparar</legend>{''.join(f'<label><input type="checkbox" data-compare-select="{d[0]}">{escape(d[1])}</label>' for d in DESTINATIONS)}</fieldset>
     <p id="selection-status" role="status" aria-live="polite"></p><p class="result-line">Selecionados: <strong><span data-favorite-count>0</span> de 3</strong></p>
     <div class="empty panel" id="compare-empty"><h2>Nenhum destino selecionado</h2><p>Marque opções aqui ou volte ao catálogo para comparar.</p><a href="/destinos/" class="button">Explorar catálogo</a></div>
@@ -103,8 +106,8 @@ def compare():
 
 def planner():
     opts = "".join(f'<option value="{d[0]}">{escape(d[1])}</option>' for d in DESTINATIONS)
-    return f'''<section class="section">{intro("03 / SIMULAÇÃO", "Seu plano de viagem", "Crie uma simulação pessoal com valores escolhidos por você. Nada será enviado ou reservado.")}
-    <div class="planner"><form id="interesse">
+    return f'''<section class="section planner-section">{intro("03 / SIMULAÇÃO", "Seu plano de viagem", "Crie uma simulação pessoal com valores escolhidos por você. Nada será enviado ou reservado.")}
+    <div class="planner"><form id="interesse"><p class="eyebrow">01 / PERSONALIZE</p><h2>Os detalhes da sua viagem</h2>
     <label for="destino">Destino<select id="destino" required><option value="">Selecione um destino</option>{opts}</select></label>
     <label for="dias">Duração em dias<input id="dias" type="number" min="1" max="30" step="1" required value="5"></label>
     <label for="ritmo">Ritmo<select id="ritmo"><option value="tranquilo">Tranquilo</option><option value="equilibrado" selected>Equilibrado</option><option value="intenso">Intenso</option></select></label>
@@ -116,7 +119,7 @@ def planner():
     <h3>Etapas de organização</h3><ol id="plan-stages"><li>Escolha um destino e simule seu plano.</li></ol><p class="muted">A divisão do orçamento é só matemática ilustrativa, não uma previsão de despesas reais.</p></div></div></section>{notice()}'''
 
 def about():
-    return f'''<section class="section">{intro("04 / SOBRE", "Viagens que começam com ideias", "MK GO! TRIP é um protótipo independente de portfólio de Michaela Galbiati.")}
+    return f'''<section class="section about-section">{intro("04 / SOBRE", "Viagens que começam com ideias", "MK GO! TRIP é um protótipo independente de portfólio de Michaela Galbiati.")}
     <div class="path-grid"><article class="path-card"><span>EXPLORAÇÃO</span><h2>Catálogo</h2><p>Seis destinos, busca que ignora acentos e filtros por categoria.</p></article>
     <article class="path-card"><span>COMPARAÇÃO</span><h2>Escolhas</h2><p>Uma seleção de até três destinos permanece nesta aba enquanto você navega.</p></article>
     <article class="path-card"><span>PLANEJAMENTO</span><h2>Simulação</h2><p>Orçamento, duração e ritmo definidos por você. Sem cadastro, coleta ou reservas.</p></article></div>
