@@ -1,19 +1,21 @@
 # MK GO! TRIP
 
-Protótipo front-end de uma experiência de viagens, criado por Michaela Galbiati. Apresenta os seis destinos nacionais e internacionais do projeto original em uma vitrine responsiva.
+Projeto de portfólio de Michaela Galbiati: experiência de inspiração e planejamento de viagens em HTML, CSS e JavaScript sem dependências de execução. A segunda versão amplia o catálogo anterior para 11 páginas HTML reais, geradas no build estático, com navegação própria e URLs diretas.
 
 ## Funcionalidades
 
-- Busca por destino, sem distinção de maiúsculas ou acentos.
-- Filtros combináveis por categoria e feedback de resultados.
-- Seleção de destino em um formulário demonstrativo local, sem coleta ou envio de dados.
-- Navegação por teclado, foco visível, design responsivo e suporte a movimento reduzido.
+- Seis destinos nacionais e internacionais originais, com catálogo pesquisável sem distinção de acentos e filtros combináveis.
+- Páginas de detalhes de cada destino, ideias de roteiro ilustrativas, seleções e navegação entre destinos da mesma categoria.
+- Comparação de até três destinos em paralelo, com seleção compartilhada durante a navegação.
+- Planejador local com destino, duração, ritmo e orçamento definido pelo usuário, divisão diária matemática e etapas genéricas.
+- Simulação de interesse sem envio, formulário validado, estado de sessão na mesma aba e botão de limpeza.
+- Navegação por teclado, foco visível, HTML semântico, páginas responsivas e links diretos.
 
-Não é uma agência ativa nem um sistema de reservas: não há preços atuais, API, backend, pagamento ou inscrição real.
+O protótipo não oferece preços atuais, reservas, venda, pagamentos, exigências de viagem, cadastro, análise médica ou acesso confirmado a atrações. As ideias são ilustrativas. São usados apenas dados de planejamento não pessoais, guardados em sessionStorage e passíveis de limpeza na página Sobre. Não há transmissão de dados, API ou analytics.
 
 ## Executar
 
-Requer Python 3. Não é necessário instalar dependências JavaScript.
+Requer Python 3.12 (mesma versão do CI). Não é necessário instalar dependências JavaScript.
 
 ```bash
 python3 scripts/build.py
@@ -22,16 +24,26 @@ python3 -m http.server 8000 --directory dist
 
 Abra http://localhost:8000.
 
+## Páginas
+
+- `/` — início e visão geral.
+- `/destinos/` — catálogo com busca e filtros.
+- `/destinos/{india,new-york,londres,sao-paulo,fernando-de-noronha,rio-de-janeiro}/` — seis páginas de detalhe.
+- `/comparar/` — seleção e comparação.
+- `/planejar/` — simulador; aceita `?destino=<slug>`.
+- `/sobre/` — explicação do projeto e limpeza local do estado.
+
+O build gera cada rota como um diretório com seu próprio `index.html`, sem redirecionar tudo para uma página única. A hospedagem precisa servir arquivos estáticos, com suporte normal a index.html em diretórios. Use `dist/` como saída; a home versionada em `index.html` espelha a página inicial gerada pelo script.
+
 ## Arquitetura
 
-- `index.html`: conteúdo semântico do catálogo.
-- `css/portfolio.css`: layout responsivo e identidade visual.
-- `app.js`: filtro e simulação de interesse utilizando APIs do DOM.
-- `css/img/`: imagens originais.
-- `scripts/build.py`: exportação estática mínima em `dist/`; exclui arquivos legados e imagens não utilizadas.
-- `tests/smoke.py`: teste da experiência no Chromium.
+- `scripts/build.py`: dados editoriais e templates de páginas, com lista explícita de arquivos estáticos permitidos.
+- `css/portfolio.css`: layout responsivo.
+- `app.js`: filtros, seleção, simulação e persistência de sessão.
+- `css/img/`: as seis imagens locais já publicadas na versão anterior, sem novos downloads.
+- `tests/smoke.py`: cenários de navegação e validação no Chromium.
 
-Os arquivos antigos de Bootstrap, jQuery e Sass permanecem no repositório por preservação do trabalho original, mas não são necessários para executar esta versão.
+Os arquivos legados originais são preservados no Git, mas não são copiados para `dist/`.
 
 ## Testar
 
@@ -43,8 +55,8 @@ python3 -m playwright install chromium
 python3 tests/smoke.py
 ```
 
-Opcionalmente use `CHROMIUM_PATH=/caminho/chromium` para um Chromium instalado e `BASE_URL=http://localhost:8000` para uma URL alternativa.
+Opcionalmente, `CHROMIUM_PATH=/caminho/chromium` usa um Chromium instalado e `BASE_URL=http://localhost:8000` seleciona outro endereço. Os testes executam todo o fluxo: links diretos e volta/avanço, catálogo, comparação, simulação, validação, sessão, limpeza, imagens, largura mobile e ausência de chamadas externas.
 
 ## Licença
 
-Veja [LICENSE](LICENSE). As imagens originais possuem nomes que indicam procedência Pexels; permanecem sujeitas às respectivas condições de uso.
+Veja [LICENSE](LICENSE). As seis imagens originais mantêm os nomes de procedência Pexels e suas respectivas condições de uso; não pertencem à licença do código.
