@@ -29,6 +29,10 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
     path("/", "O mundo é seu próximo destino.")
+    page.keyboard.press("Tab")
+    expect(page.get_by_role("link", name="Pular para o conteúdo")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.locator("main")).to_be_focused()
     page.get_by_role("link", name="Explorar destinos").click()
     expect(page).to_have_url(base + "/destinos/")
     expect(page.locator(".card:visible")).to_have_count(6)
@@ -108,6 +112,11 @@ with sync_playwright() as p:
         ]:
             path(route, heading)
     page.set_viewport_size({"width": 375, "height": 812})
+    if os.getenv("SCREENSHOT_DIR"):
+        path("/", "O mundo é seu próximo destino.")
+        page.screenshot(path=os.path.join(os.environ["SCREENSHOT_DIR"], "mobile-home.png"), full_page=True)
+        path("/planejar/", "Seu plano de viagem")
+        page.screenshot(path=os.path.join(os.environ["SCREENSHOT_DIR"], "mobile-planner.png"), full_page=True)
     path("/destinos/", "Encontre seu próximo destino")
     if os.getenv("SCREENSHOT_DIR"):
         page.screenshot(path=os.path.join(os.environ["SCREENSHOT_DIR"], "mobile.png"), full_page=True)
