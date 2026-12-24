@@ -1,18 +1,40 @@
-"""Exercise the built static entrypoint with Chromium."""
+"""Exercise the built static multipage experience in Chromium."""
 import os
+from pathlib import Path
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
-base = os.getenv("BASE_URL", "http://localhost:8000")
+base = os.getenv("BASE_URL", "http://localhost:8000").rstrip("/")
 options = {}
 if os.getenv("CHROMIUM_PATH"):
     options["executable_path"] = os.environ["CHROMIUM_PATH"]
+destinations = {
+    "india": "Índia", "new-york": "New York", "londres": "Londres", "sao-paulo": "São Paulo",
+    "fernando-de-noronha": "Fernando de Noronha", "rio-de-janeiro": "Rio de Janeiro",
+}
 with sync_playwright() as p:
     browser = p.chromium.launch(**options)
     page = browser.new_page(viewport={"width": 1280, "height": 800})
-    errors = []
+    page.set_default_timeout(7000)
+    errors, external, failed_responses = [], [], []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    page.goto(base)
-    expect(page.get_by_role("heading", level=1)).to_be_visible()
+    page.on("request", lambda req: external.append(req.url) if urlsplit(req.url).netloc != urlsplit(base).netloc else None)
+    page.on("response", lambda res: failed_responses.append((res.status, res.url)) if res.status >= 400 else None)
+
+    def path(route, heading):
+        response = page.goto(base + route)
+        assert response.ok, (route, response.status)
+        expect(page.get_by_role("heading", name=heading, exact=True, level=1)).to_be_visible()
+        assert page.locator("main h1").count() == 1
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+    path("/", "O mundo é seu próximo destino.")
+    page.keyboard.press("Tab")
+    expect(page.get_by_role("link", name="Pular para o conteúdo")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.locator("main")).to_be_focused()
+    page.get_by_role("link", name="Explorar destinos").click()
+    expect(page).to_have_url(base + "/destinos/")
     expect(page.locator(".card:visible")).to_have_count(6)
     page.locator("#categoria").select_option("nacional")
     expect(page.locator(".card:visible")).to_have_count(3)
@@ -24,25 +46,83 @@ with sync_playwright() as p:
     expect(page.locator("#resultado")).to_contain_text("Nenhum")
     page.locator("#categoria").select_option("todos")
     expect(page.locator(".card:visible")).to_have_count(1)
-    page.get_by_role("link", name="Tenho interesse em Índia").click()
-    expect(page.locator("#destino")).to_have_value("Índia")
-    page.get_by_role("button", name="Simular interesse").click()
-    expect(page.locator("#mensagem")).to_contain_text("Nenhum dado foi enviado")
     page.locator("#busca").fill("")
-    expect(page.locator(".card:visible")).to_have_count(6)
     for img in page.locator("img").all():
         img.scroll_into_view_if_needed()
         expect(img).to_be_visible()
         assert img.evaluate("(img) => img.complete && img.naturalWidth > 0")
-    page.evaluate("window.scrollTo(0, 0)")
+
+    page.get_by_role("button", name="Selecionar Índia para comparar").click()
+    expect(page.get_by_role("button", name="Remover Índia da comparação")).to_have_attribute("aria-pressed", "true")
+    page.get_by_role("button", name="Selecionar New York para comparar").click()
+    page.get_by_role("button", name="Selecionar Londres para comparar").click()
+    page.get_by_role("button", name="Selecionar São Paulo para comparar").click()
+    expect(page.locator("#selection-status")).to_contain_text("Limite de três")
+    expect(page.locator(".result-line [data-favorite-count]" )).to_have_text("3")
+    page.locator(".result-line a[href='/comparar/']").click()
+    expect(page.locator(".comparison:visible")).to_have_count(3)
+    page.get_by_role("checkbox", name="New York").uncheck()
+    expect(page.locator(".comparison:visible")).to_have_count(2)
+    page.get_by_role("checkbox", name="São Paulo").check()
+    expect(page.locator(".comparison:visible")).to_have_count(3)
+    page.get_by_role("link", name="Detalhes de São Paulo").click()
+    expect(page).to_have_url(base + "/destinos/sao-paulo/")
+    expect(page.get_by_role("heading", name="São Paulo", level=1)).to_be_visible()
+    expect(page.get_by_role("listitem")).to_have_count(3)
+    page.get_by_role("link", name="Planejar este destino").click()
+    expect(page.locator("#destino")).to_have_value("sao-paulo")
+    page.locator("#dias").fill("5")
+    page.locator("#budget").fill("2500")
+    page.locator("#ritmo").select_option("tranquilo")
+    page.get_by_role("button", name="Simular interesse e plano").click()
+    expect(page.locator("#mensagem")).to_contain_text("Nenhum dado foi enviado")
+    expect(page.locator("#plan-title")).to_have_text("São Paulo")
+    expect(page.locator("#plan-daily")).to_contain_text("500,00")
+    expect(page.locator("#plan-rhythm")).to_have_text("Tranquilo")
+    page.locator("#dias").fill("0")
+    assert not page.locator("#dias").evaluate("(e) => e.validity.valid")
+    page.locator("#dias").fill("5")
+    page.go_back()
+    expect(page).to_have_url(base + "/destinos/sao-paulo/")
+    page.go_forward()
+    expect(page.locator("#plan-title")).to_have_text("São Paulo")
+    page.reload()
+    expect(page.locator("#plan-title")).to_have_text("São Paulo")
+    expect(page.locator("#plan-daily")).to_contain_text("500,00")
+
+    for slug, name in destinations.items():
+        path("/destinos/" + slug + "/", name)
+    path("/sobre/", "Viagens que começam com ideias")
+    page.get_by_role("button", name="Limpar seleção e plano").click()
+    expect(page.locator("#clear-status")).to_contain_text("limpos")
+    path("/comparar/", "Compare os destinos escolhidos")
+    expect(page.locator("#compare-empty")).to_be_visible()
+    path("/planejar/", "Seu plano de viagem")
+    expect(page.locator("#plan-title")).to_have_text("Ainda sem plano")
+
     if os.getenv("SCREENSHOT_DIR"):
-        page.screenshot(path=os.path.join(os.environ["SCREENSHOT_DIR"],"desktop.png"),full_page=True)
+        path("/", "O mundo é seu próximo destino.")
+        page.screenshot(path=os.path.join(os.environ["SCREENSHOT_DIR"], "desktop.png"), full_page=True)
     for width in (375, 768):
         page.set_viewport_size({"width": width, "height": 812})
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        for route, heading in [
+            ("/", "O mundo é seu próximo destino."), ("/destinos/", "Encontre seu próximo destino"),
+            ("/destinos/rio-de-janeiro/", "Rio de Janeiro"), ("/comparar/", "Compare os destinos escolhidos"),
+            ("/planejar/", "Seu plano de viagem"), ("/sobre/", "Viagens que começam com ideias")
+        ]:
+            path(route, heading)
     page.set_viewport_size({"width": 375, "height": 812})
     if os.getenv("SCREENSHOT_DIR"):
-        page.screenshot(path=os.path.join(os.environ["SCREENSHOT_DIR"],"mobile.png"),full_page=True)
+        path("/", "O mundo é seu próximo destino.")
+        page.screenshot(path=os.path.join(os.environ["SCREENSHOT_DIR"], "mobile-home.png"), full_page=True)
+        path("/planejar/", "Seu plano de viagem")
+        page.screenshot(path=os.path.join(os.environ["SCREENSHOT_DIR"], "mobile-planner.png"), full_page=True)
+    path("/destinos/", "Encontre seu próximo destino")
+    if os.getenv("SCREENSHOT_DIR"):
+        page.screenshot(path=os.path.join(os.environ["SCREENSHOT_DIR"], "mobile.png"), full_page=True)
     assert not errors, errors
+    assert not external, external
+    assert not failed_responses, failed_responses
     browser.close()
-print("Desktop, mobile, images, filters and enquiry: OK")
+
+print("11 pages, direct URLs, filters, comparison, planner, session, mobile and no external requests: OK")
