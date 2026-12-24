@@ -2,6 +2,10 @@
 
 Projeto de portfólio de Michaela Galbiati: experiência de inspiração e planejamento de viagens em HTML, CSS e JavaScript sem dependências de execução. A segunda versão amplia o catálogo anterior para 11 páginas HTML reais, geradas no build estático, com navegação própria e URLs diretas.
 
+## Identidade visual
+
+Guia de viagem editorial com fotografia em destaque, tipografia serifada, paleta azul-marinho e terracota, coleção visual de destinos e planejador inspirado em um bilhete de viagem. A identidade visual mantém os ativos locais originais.
+
 ## Funcionalidades
 
 - Seis destinos nacionais e internacionais originais, com catálogo pesquisável sem distinção de acentos e filtros combináveis.
