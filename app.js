@@ -1,9 +1,7 @@
 "use strict";
 
-const names = Object.freeze({
-  india: "Índia", "new-york": "New York", londres: "Londres", "sao-paulo": "São Paulo",
-  "fernando-de-noronha": "Fernando de Noronha", "rio-de-janeiro": "Rio de Janeiro",
-});
+const travel = window.MKTRIP || {};
+const names = Object.freeze(Object.fromEntries(Object.entries(travel).map(([slug, info]) => [slug, info.name])));
 const keys = Object.keys(names);
 const stateKey = "mk-go-trip-v2";
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -13,7 +11,11 @@ function validDestination(slug) { return keys.includes(slug); }
 function validPlan(p) {
   return p && validDestination(p.destination) && Number.isInteger(p.days) && p.days >= 1 && p.days <= 30
     && ["tranquilo", "equilibrado", "intenso"].includes(p.rhythm)
-    && typeof p.budget === "number" && Number.isFinite(p.budget) && p.budget >= 0 && p.budget <= 1000000;
+    && typeof p.budget === "number" && Number.isFinite(p.budget) && p.budget >= 0 && p.budget <= 1000000
+    && (p.people===undefined || (Number.isInteger(p.people)&&p.people>=1&&p.people<=12))
+    && (p.rooms===undefined || (Number.isInteger(p.rooms)&&p.rooms>=1&&p.rooms<=(p.people||1)))
+    && (p.costs===undefined || (Array.isArray(p.costs)&&p.costs.length===6&&p.costs.every(x=>Number.isSafeInteger(x)&&x>=0&&x<=100000000)))
+    && (p.reserve===undefined || (Number.isInteger(p.reserve)&&p.reserve>=0&&p.reserve<=50));
 }
 function loadState() {
   try {
@@ -95,74 +97,151 @@ if (search && category) {
   filterCards();
 }
 
+const track = document.querySelector("#scenario-track");
+if (track) {
+  const progress = document.querySelector("#scenario-progress");
+  const cards = [...track.querySelectorAll(".scenario-card")];
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const visibleIndex = () => {
+    const left = track.getBoundingClientRect().left;
+    return Math.max(0, cards.findIndex(card => card.getBoundingClientRect().right > left + 16));
+  };
+  function step(direction) {
+    const index = Math.min(cards.length - 1, Math.max(0, visibleIndex() + direction));
+    const target = cards[index].offsetLeft - cards[0].offsetLeft;
+    track.scrollTo({left:target,behavior:motion.matches?"auto":"smooth"});
+  }
+  document.querySelectorAll("[data-scroll]").forEach(button=>button.addEventListener("click",()=>step(Number(button.dataset.scroll))));
+  track.addEventListener("keydown",event=>{
+    if (event.target!==track||!["ArrowLeft","ArrowRight"].includes(event.key)) return;
+    event.preventDefault();step(event.key==="ArrowRight"?1:-1);
+  });
+  const update=()=>{progress.textContent=track.scrollLeft >= track.scrollWidth-track.clientWidth-4 ? cards.length+" / "+cards.length : (visibleIndex()+1)+" / "+cards.length;};
+  track.addEventListener("scroll",update,{passive:true});
+  window.addEventListener("resize",update);
+  update();
+}
 const form = document.querySelector("#interesse");
 if (form) {
-  const destination = document.querySelector("#destino");
-  const days = document.querySelector("#dias");
-  const rhythm = document.querySelector("#ritmo");
-  const budget = document.querySelector("#budget");
-  const message = document.querySelector("#mensagem");
-  const titles = { tranquilo: "Tranquilo", equilibrado: "Equilibrado", intenso: "Intenso" };
-  const stages = document.querySelector("#plan-stages");
+  const byId = id=>document.getElementById(id);
+  const destination=byId("destino"), days=byId("dias"), rhythm=byId("ritmo"), budget=byId("budget"), people=byId("pessoas"), rooms=byId("quartos");
+  const message=byId("mensagem"), stages=byId("plan-stages"), exportButton=byId("export-plan");
+  const titles={tranquilo:"Tranquilo",equilibrado:"Equilibrado",intenso:"Intenso"};
+  const costIds=["passagem","hospedagem","alimentacao","transporte","passeios","extras"];
+  const costNames=["Passagens ida e volta","Hospedagem","Alimentação","Transporte local","Passeios e ingressos","Extras e taxas"];
+  const money=n=>currency.format(n/100);
+  const moneyInput=id=>Math.round(byId(id).valueAsNumber*100);
+  function costs(plan) {
+    const count=plan.people||1, nRooms=plan.rooms||1, nNights=Math.max(0,plan.days-1);
+    const a=plan.costs||[0,0,0,0,0,0];
+    const values=[a[0]*count,a[1]*nRooms*nNights,a[2]*count*plan.days,a[3]*count*plan.days,a[4]*count*plan.days,a[5]];
+    const subtotal=values.reduce((a,b)=>a+b,0);
+    const buffer=Math.round(subtotal*(plan.reserve??10)/100);
+    return {values,subtotal,buffer,total:subtotal+buffer,count,nRooms,nNights};
+  }
+  function itinerary(plan) {
+    if(!plan) return [];
+    const info=travel[plan.destination];
+    if(plan.days===1) return [{title:info.days[0][0],parts:[info.days[0][1],info.days[0][2],"Reserve tempo para o retorno."]}];
+    const out=[{title:"Chegada e reconhecimento",parts:["Chegada e deslocamento até a hospedagem", "Explorar os arredores, sem compromisso de horário","Jantar e organizar o dia seguinte"]}];
+    for(let i=1;i<plan.days-1;i++){
+      const base=info.days[i-1];
+      if(!base){out.push({title:"Dia flexível",parts:["Revisitar um lugar favorito ou descansar","Tempo livre para atividade confirmada","Revisar o próximo deslocamento"]});continue;}
+      const p=[base[1],base[2],base[3]];
+      if(plan.rhythm==="tranquilo") p[1]="Tarde livre ou "+base[2].toLowerCase();
+      if(plan.rhythm==="intenso") p[2]+="; acrescente uma parada próxima se sobrar tempo.";
+      out.push({title:base[0],parts:p});
+    }
+    out.push({title:"Encerramento e retorno",parts:["Check-out e organização da bagagem","Tempo de margem para deslocamento e eventual conexão","Retorno, conforme horário contratado"]});
+    return out;
+  }
   function renderPlan(plan) {
-    document.querySelector("#plan-title").textContent = plan ? names[plan.destination] : "Ainda sem plano";
-    document.querySelector("#plan-days").textContent = plan ? `${plan.days} ${plan.days === 1 ? "dia" : "dias"}` : "—";
-    document.querySelector("#plan-daily").textContent = plan ? (plan.budget ? currency.format(plan.budget / plan.days) : "Não definido") : "—";
-    document.querySelector("#plan-rhythm").textContent = plan ? titles[plan.rhythm] : "—";
-    const suggestions = !plan ? ["Escolha um destino e simule seu plano."]
-      : plan.days === 1 ? ["Organize um percurso curto, com margem para descanso e imprevistos."]
-      : [
-        "Dia inicial: organizar chegada e escolher prioridades.",
-        ...(plan.days > 2 ? [`Dias intermediários: ${plan.rhythm === "tranquilo" ? "reserve um período flexível para cada atividade." : plan.rhythm === "intenso" ? "liste atrações desejadas e confira trajetos antes de organizar a agenda." : "combine explorações e períodos livres de descanso."}`] : []),
-        "Último dia: prever tempo de encerramento e retorno.",
-      ];
-    stages.replaceChildren(...suggestions.map(text => {
-      const item = document.createElement("li"); item.textContent = text; return item;
+    byId("plan-title").textContent=plan?names[plan.destination]:"Ainda sem plano";
+    byId("plan-days").textContent=plan?plan.days+" "+(plan.days===1?"dia":"dias"):"—";
+    byId("plan-daily").textContent=plan?(plan.budget?currency.format(plan.budget/plan.days):"Não definido"):"—";
+    byId("plan-rhythm").textContent=plan?titles[plan.rhythm]:"—";
+    byId("cost-breakdown").replaceChildren();
+    const overview=byId("cost-per-person"), status=byId("cost-status");
+    status.textContent="";
+    if(!plan) {
+      byId("cost-total").textContent="—";overview.textContent="Preencha os custos para calcular.";
+      const li=document.createElement("li");li.textContent="Escolha um destino e simule seu plano.";stages.replaceChildren(li);
+      byId("plan-source").textContent="Sugestões ilustrativas; verifique horários, deslocamentos e acesso antes de viajar.";
+      exportButton.disabled=true;return;
+    }
+    const c=costs(plan), hasCosts=c.subtotal>0;
+    byId("cost-total").textContent=hasCosts?money(c.total):"Custos não informados";
+    overview.textContent=hasCosts?money(Math.round(c.total/c.count))+" por pessoa · "+money(Math.round(c.total/plan.days))+" por dia do grupo · "+c.nNights+" noites, "+c.nRooms+" quarto(s)":"Insira suas cotações ou carregue um exemplo para obter o total.";
+    if(hasCosts&&plan.budget) {
+      const diff=Math.round(plan.budget*100)-c.total;
+      status.textContent=diff>=0?"Dentro do limite · sobra de "+money(diff):"Acima do limite · faltam "+money(-diff);
+      status.dataset.level=diff>=0?"ok":"over";
+    }
+    [...costNames,"Reserva para imprevistos"].forEach((label,i)=>{
+      const value=i===6?c.buffer:c.values[i], dt=document.createElement("dt"), dd=document.createElement("dd");
+      dt.textContent=label;dd.textContent=money(value);
+      const bar=document.createElement("span");bar.className="cost-bar";bar.style.setProperty("--amount",(c.total?value/c.total*100:0)+"%");dd.append(bar);
+      byId("cost-breakdown").append(dt,dd);
+    });
+    stages.replaceChildren(...itinerary(plan).map((day,i)=>{
+      const li=document.createElement("li"), top=document.createElement("strong"), dl=document.createElement("dl");
+      top.textContent="Dia "+(i+1)+" · "+day.title;
+      ["Manhã","Tarde","Noite"].forEach((label,j)=>{let dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;dd.textContent=day.parts[j];dl.append(dt,dd);});
+      li.append(top,dl);return li;
     }));
+    const a=document.createElement("a");a.href=travel[plan.destination].source;a.textContent=travel[plan.destination].sourceName+" ↗";a.target="_blank";a.rel="noopener noreferrer";
+    byId("plan-source").replaceChildren("Agenda ilustrativa. Confira detalhes em ",a,". Verifique acesso, documentação, seguro e horários.");
+    exportButton.disabled=false;
   }
-  const urlDestination = new URLSearchParams(location.search).get("destino");
-  if (state.plan) {
-    destination.value = state.plan.destination;
-    days.value = state.plan.days;
-    rhythm.value = state.plan.rhythm;
-    budget.value = state.plan.budget;
-    renderPlan(state.plan);
+  const query=new URLSearchParams(location.search);
+  function loadForm(plan) {
+    destination.value=plan.destination; days.value=plan.days;rhythm.value=plan.rhythm;budget.value=plan.budget;
+    people.value=plan.people||1;rooms.value=plan.rooms||1;
+    costIds.forEach((id,i)=>byId(id).value=((plan.costs||[0,0,0,0,0,0])[i]||0)/100);
+    byId("reserva").value=plan.reserve??10;
   }
-  if (validDestination(urlDestination)) {
-    destination.value = urlDestination;
-    if (state.plan && state.plan.destination !== urlDestination) {
-      state.plan = null; save(); renderPlan(null);
-    }
+  function applyExample(){
+    if(!validDestination(destination.value)){byId("example-status").textContent="Escolha um destino primeiro.";return;}
+    const [hotel,food,local,activity,flight]=travel[destination.value].base;
+    const profile=byId("perfil").value, factor={economico:.7,conforto:1,premium:1.6}[profile]||1;
+    const vals=[flight,hotel*factor,food*factor,local*factor,activity*factor,150*Number(people.value||1)];
+    costIds.forEach((id,i)=>byId(id).value=Math.round(vals[i]/5)*5);
+    byId("example-status").textContent="Hipóteses de demonstração carregadas. Substitua pelos preços que você encontrar, inclusive passagem e taxas.";
   }
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
-    const plan = { destination: destination.value, days: days.valueAsNumber, rhythm: rhythm.value, budget: budget.valueAsNumber };
-    if (!validPlan(plan)) return;
-    state.plan = plan; save(); renderPlan(plan);
-    message.textContent = `Interesse em ${names[plan.destination]} simulado com sucesso. Nenhum dado foi enviado.`;
+  if(state.plan) {loadForm(state.plan);renderPlan(state.plan);}
+  const urlDestination=query.get("destino");
+  if(validDestination(urlDestination)) {
+    if(state.plan&&state.plan.destination!==urlDestination){state.plan=null;save();renderPlan(null);}
+    destination.value=urlDestination;
+  }
+  for(const [field,key,min,max] of [[days,"dias",1,30],[people,"pessoas",1,12]]) {
+    const x=Number(query.get(key));if(Number.isInteger(x)&&x>=min&&x<=max)field.value=x;
+  }
+  if(query.has("pessoas")) rooms.value=Math.ceil(Number(people.value)/2);
+  if(Object.hasOwn(titles,query.get("ritmo")))rhythm.value=query.get("ritmo");
+  byId("apply-example").addEventListener("click",applyExample);
+  function submitPlan() {
+    if(!form.reportValidity())return;
+    const plan={destination:destination.value,days:days.valueAsNumber,rhythm:rhythm.value,budget:budget.valueAsNumber,people:people.valueAsNumber,rooms:rooms.valueAsNumber,costs:costIds.map(moneyInput),reserve:byId("reserva").valueAsNumber};
+    if(!validPlan(plan)||plan.rooms>plan.people){message.textContent="O número de quartos não pode ultrapassar o de viajantes.";return;}
+    state.plan=plan;save();renderPlan(plan);message.textContent="Interesse em "+names[plan.destination]+" simulado com sucesso. Nenhum dado foi enviado.";
+  }
+  form.addEventListener("submit",event=>{event.preventDefault();submitPlan();});
+  if(query.get("exemplo")==="1"&&validDestination(destination.value)){applyExample();submitPlan();query.delete("exemplo");history.replaceState(null,"",location.pathname+"?"+query.toString());}
+  form.addEventListener("reset",()=>{state.plan=null;save();renderPlan(null);message.textContent="Plano limpo.";byId("example-status").textContent="";history.replaceState(null,"",location.pathname);});
+  form.addEventListener("input",()=>{message.textContent="";});
+  exportButton.addEventListener("click",()=>{
+    const plan=state.plan;if(!plan)return;
+    const c=costs(plan);
+    const lines=["MK GO! TRIP · Plano de viagem",names[plan.destination]+" | "+plan.days+" dias | "+c.count+" viajante(s)", "Valores informados/simulados em BRL. Não é cotação nem reserva.", "", ...costNames.map((n,i)=>n+": "+money(c.values[i])),"Reserva: "+money(c.buffer),"Total: "+money(c.total),"Por pessoa: "+money(Math.round(c.total/c.count)),"",...itinerary(plan).map((d,i)=>"Dia "+(i+1)+" · "+d.title+"\n"+["Manhã","Tarde","Noite"].map((n,j)=>n+": "+d.parts[j]).join("\n")),"","Fonte de turismo: "+travel[plan.destination].source];
+    const url=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}));
+    const a=document.createElement("a");a.href=url;a.download="mkgotrip-"+plan.destination+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
-  form.addEventListener("reset", () => {
-    state.plan = null; save(); renderPlan(null); message.textContent = "Plano limpo.";
-    history.replaceState(null, "", location.pathname);
-  });
-  form.addEventListener("input", () => { message.textContent = ""; });
-  window.addEventListener("pageshow", (event) => {
-    if (!event.persisted) return;
-    state = loadState();
-    const currentQuery = new URLSearchParams(location.search).get("destino");
-    if (state.plan && (!validDestination(currentQuery) || currentQuery === state.plan.destination)) {
-      destination.value = state.plan.destination;
-      days.value = state.plan.days;
-      rhythm.value = state.plan.rhythm;
-      budget.value = state.plan.budget;
-      renderPlan(state.plan);
-    } else {
-      destination.value = validDestination(currentQuery) ? currentQuery : "";
-      days.value = "5"; rhythm.value = "equilibrado"; budget.value = "0";
-      renderPlan(null);
-    }
-    message.textContent = "";
+  window.addEventListener("pageshow",event=>{
+    if(!event.persisted)return;state=loadState();const currentQuery=new URLSearchParams(location.search).get("destino");
+    if(state.plan&&(!validDestination(currentQuery)||currentQuery===state.plan.destination)){loadForm(state.plan);renderPlan(state.plan);}
+    else{form.reset();destination.value=validDestination(currentQuery)?currentQuery:"";renderPlan(null);}
+    message.textContent="";
   });
 }
 const clear = document.querySelector("#clear-session");
@@ -177,3 +256,10 @@ window.addEventListener("pageshow", (event) => {
     search.value = state.query; category.value = state.category; filterCards();
   } }
 });
+
+if("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(entry.isIntersecting){entry.target.classList.add("reveal-visible");observer.unobserve(entry.target);}
+  }),{threshold:.17});
+  document.querySelectorAll(".edition-heading,.day-cards,.planning-links,.routes-grid .scenario-card,.page-intro").forEach(e=>observer.observe(e));
+}
