@@ -3,7 +3,7 @@ from pathlib import Path
 from html import escape
 import shutil
 import json
-from travel_data import EXTRA_DESTINATIONS, TRAVEL, SCENARIOS
+from travel_data import EXTRA_DESTINATIONS, TRAVEL, SCENARIOS, PHOTOS
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
@@ -39,7 +39,7 @@ def page(title, body, current):
     <nav aria-label="Navegação principal">{nav}</nav>
   </header>
   <main id="conteudo" tabindex="-1">{body}</main>
-  <footer><div><strong class="footer-brand">MK GO! TRIP</strong><p>Explore. Compare. Planeje.</p></div><div><a href="/destinos/">Destinos</a> · <a href="/planejar/">Seu plano</a><p>Projeto de portfólio · © Michaela Galbiati</p></div></footer>
+  <footer><div><strong class="footer-brand">MK GO! TRIP</strong><p>Explore. Compare. Planeje.</p></div><div><a href="/destinos/">Destinos</a> · <a href="/planejar/">Seu plano</a> · <a href="/sobre/#creditos-fotos">Créditos de fotos</a><p>Projeto de portfólio · © Michaela Galbiati</p></div></footer>
 </body>
 </html>
 '''
@@ -47,12 +47,25 @@ def page(title, body, current):
 def notice():
     return '<aside class="notice"><strong>Viagens imaginadas, planejamento de verdade.</strong><p>Os roteiros são propostas com lugares reais e os valores são hipóteses editáveis em reais (BRL), não cotação atual. Confirme preços, datas, documentação, clima e acesso diretamente com os operadores antes de viajar. O site não faz reservas nem cobranças.</p></aside>'
 
+def photo_alt(slug):
+    return escape(PHOTOS[slug][0]) if slug in PHOTOS else ""
+
+def photo_credit(slug):
+    if slug not in PHOTOS:
+        return ""
+    _, author, license, _, _ = PHOTOS[slug]
+    return f'<small class="photo-credit"><a href="/sobre/#foto-{slug}">Foto: {escape(author)} · {escape(license)}</a></small>'
+
+def photo_credits():
+    entries = "".join(f'<article id="foto-{slug}" class="credit-entry"><img src="/css/img/{slug}.webp" alt="{photo_alt(slug)}" loading="lazy"><div><h3>{escape(info[0])}</h3><p>Fotografia: {escape(info[1])} · <a href="{escape(info[3])}">Wikimedia Commons</a> · <a href="{escape(info[4])}">{escape(info[2])}</a>. Versão redimensionada e convertida em WebP; enquadramento de apresentação responsivo. A imagem continua sob sua licença original.</p></div></article>' for slug, info in PHOTOS.items())
+    return f'<section class="panel photo-credits" id="creditos-fotos"><p class="eyebrow">FOTOGRAFIA DOCUMENTAL</p><h2>Créditos de imagens</h2><p>Seis novas fotografias reais dos destinos, publicadas sob licenças livres ou domínio público. As seis fotos originais em Pexels têm sua procedência nos nomes dos arquivos e no README do projeto.</p>{entries}</section>'
+
 def card(dest):
     slug, name, category, img, subtitle, desc, _ = dest
     return f'''<article class="card" data-category="{category}" data-slug="{slug}">
-  <img src="/css/img/{img}" alt="" loading="lazy">
+  <img src="/css/img/{img}" alt="{photo_alt(slug)}" loading="lazy">
   <div class="card-body"><p class="tag">{category.capitalize()} · {escape(TRAVEL[slug]["region"])}</p><h3>{escape(name)}</h3>
-  <p>{escape(subtitle)}</p><div class="card-actions"><a class="button" href="/destinos/{slug}/" aria-label="Explorar {escape(name)}">Explorar destino</a>
+  <p>{escape(subtitle)}</p>{photo_credit(slug)}<div class="card-actions"><a class="button" href="/destinos/{slug}/" aria-label="Explorar {escape(name)}">Explorar destino</a>
   <a class="interest" href="/planejar/?destino={slug}" aria-label="Tenho interesse em {escape(name)}">Tenho interesse</a>
   <button type="button" class="secondary favorite" data-favorite="{slug}" aria-pressed="false" aria-label="Selecionar {escape(name)} para comparar">Comparar</button></div></div></article>'''
 
@@ -65,7 +78,7 @@ def day_cards(info):
 def scenario_card(scenario):
     slug, title, days, people, rhythm = scenario
     dest = next(d for d in DESTINATIONS if d[0]==slug)
-    return f'''<article class="scenario-card"><a class="scenario-photo" href="/destinos/{slug}/"><img src="/css/img/{dest[3]}" alt="" loading="lazy"><span>{escape(TRAVEL[slug]["region"])}</span></a><div><p class="eyebrow">{days} dias · {people} {"viajante" if people==1 else "viajantes"}</p><h3>{escape(title)}</h3><p>{escape(dest[1])} · {escape(TRAVEL[slug]["style"])}</p><a href="/planejar/?destino={slug}&amp;dias={days}&amp;pessoas={people}&amp;ritmo={rhythm}&amp;exemplo=1" class="button">Simular roteiro →</a></div></article>'''
+    return f'''<article class="scenario-card"><a class="scenario-photo" href="/destinos/{slug}/"><img src="/css/img/{dest[3]}" alt="{photo_alt(slug)}" loading="lazy"><span>{escape(TRAVEL[slug]["region"])}</span></a><div><p class="eyebrow">{days} dias · {people} {"viajante" if people==1 else "viajantes"}</p><h3>{escape(title)}</h3><p>{escape(dest[1])} · {escape(TRAVEL[slug]["style"])}</p>{photo_credit(slug)}<a href="/planejar/?destino={slug}&amp;dias={days}&amp;pessoas={people}&amp;ritmo={rhythm}&amp;exemplo=1" class="button">Simular roteiro →</a></div></article>'''
 
 def carousel():
     return f'''<section class="section scenario-section"><div class="edition-heading"><div><p class="eyebrow">OITO FORMAS DE VIAJAR</p><h2>Escolha uma história para viver.</h2></div><div class="carousel-controls"><button class="secondary" type="button" data-scroll="-1" aria-controls="scenario-track" aria-label="Cenário anterior">←</button><button class="secondary" type="button" data-scroll="1" aria-controls="scenario-track" aria-label="Próximo cenário">→</button></div></div><div class="scenario-track" id="scenario-track" tabindex="0" aria-label="Cenários de viagem, navegação horizontal">{''.join(map(scenario_card,SCENARIOS))}</div><div class="carousel-foot"><a class="interest" href="/roteiros/">Ver todos os roteiros →</a><span id="scenario-progress" aria-live="polite">1 / 8</span></div></section>'''
@@ -107,7 +120,7 @@ def detail(dest):
   <div class="actions"><a class="button" href="/planejar/?destino={slug}">Planejar este destino</a>
   <button type="button" class="secondary favorite" data-favorite="{slug}" aria-label="Selecionar {escape(name)} para comparar" aria-pressed="false">Comparar</button></div>
   <p class="session-note" id="selection-status" role="status" aria-live="polite"></p></div>
-  <img src="/css/img/{img}" alt="" class="detail-image" fetchpriority="high"></div>
+  <figure class="detail-photo"><img src="/css/img/{img}" alt="{photo_alt(slug)}" class="detail-image" fetchpriority="high"><figcaption>{photo_credit(slug)}</figcaption></figure></div>
   <div class="panel itinerary"><p class="eyebrow">INSPIRAÇÃO DE ROTEIRO</p><h2>Três experiências para começar</h2><p>Escolha seus lugares preferidos e confirme acesso, horários e deslocamentos.</p>
   <ol class="steps">{day_items}</ol></div>
   <div class="panel itinerary"><p class="eyebrow">GUIA DE CAMPO · {escape(info["region"])}</p><h2>Organize por região</h2><p>Quatro dias-base para adaptar à duração do seu plano. Evite deslocamentos desnecessários e reserve tempo para chegada e retorno.</p><div class="day-cards">{day_cards(info)}</div><p><a class="interest" href="{escape(info["source"])}" target="_blank" rel="noopener noreferrer">Fonte de turismo: {escape(info["sourceName"])} ↗</a></p><a href="/planejar/?destino={slug}&amp;dias={info["nights"]+1}&amp;pessoas=2" class="button">Simular custos deste roteiro →</a></div></section>
@@ -115,7 +128,7 @@ def detail(dest):
 
 def compare():
     compare_cards = "".join(f'''<article class="comparison" data-compare="{d[0]}" hidden>
-    <img src="/css/img/{d[3]}" alt="" loading="lazy"><div><p class="tag">{d[2].capitalize()}</p><h2>{escape(d[1])}</h2><p>{escape(d[4])}</p>
+    <img src="/css/img/{d[3]}" alt="{photo_alt(d[0])}" loading="lazy"><div>{photo_credit(d[0])}<p class="tag">{d[2].capitalize()}</p><h2>{escape(d[1])}</h2><p>{escape(d[4])}</p>
     <dl><dt>Estilo</dt><dd>{escape(TRAVEL[d[0]]["style"])}</dd><dt>Duração sugerida</dt><dd>{TRAVEL[d[0]]["nights"]+1} dias</dd><dt>Experiência</dt><dd>{escape(d[6][1])}</dd></dl>
     <a href="/destinos/{d[0]}/" class="interest">Detalhes de {escape(d[1])}</a>
     <button type="button" data-favorite="{d[0]}" class="secondary favorite" aria-label="Remover {escape(d[1])} da comparação" aria-pressed="true">Remover</button></div></article>''' for d in DESTINATIONS)
@@ -148,7 +161,7 @@ def about():
     <article class="path-card"><span>COMPARAÇÃO</span><h2>Escolhas</h2><p>Uma seleção de até três destinos permanece nesta aba enquanto você navega.</p></article>
     <article class="path-card"><span>PLANEJAMENTO</span><h2>Simulação</h2><p>Simule despesas detalhadas, quantidade de viajantes, margem para imprevistos e roteiro por dia. Sem cadastro ou reservas.</p></article></div>
     <div class="panel"><h2>Privacidade por design</h2><p>A seleção e os valores de exemplo ficam apenas no armazenamento da aba (sessionStorage), sem envio à rede; é possível apagar o plano e a comparação a qualquer momento. Nenhum nome, e-mail ou dado de pagamento é solicitado.</p><button id="clear-session" type="button" class="secondary">Limpar seleção e plano</button><p id="clear-status" role="status" aria-live="polite"></p></div>
-    <a href="/destinos/" class="button">Explorar destinos</a></section>{notice()}'''
+    {photo_credits()}<a href="/destinos/" class="button">Explorar destinos</a></section>{notice()}'''
 
 PAGES = {
     "index.html": page("Explore novos destinos", home(), "/"),

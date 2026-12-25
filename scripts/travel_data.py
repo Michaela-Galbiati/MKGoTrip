@@ -1,12 +1,12 @@
 """Original editorial itinerary ideas. References are tourism authorities;
 illustrative planning assumptions are not current prices or availability."""
 EXTRA_DESTINATIONS = (
-("buenos-aires","Buenos Aires","internacional","buenos-aires.svg","Arquitetura, cafés e vida porteña","Uma viagem entre bairros históricos, arte e gastronomia. Explore os contrastes da capital argentina.",("Recoleta e museus","Caminito e La Boca","Palermo e seus parques")),
-("montevideo","Montevidéu","internacional","montevideo.svg","A capital à beira do Rio da Prata","Mercados, ruas antigas e a orla convidam a uma viagem sem pressa.",("Ciudad Vieja e Plaza Independencia","Mercado del Puerto","Rambla e Parque Rodó")),
-("cidade-do-mexico","Cidade do México","internacional","cidade-do-mexico.svg","Arte, história e gastronomia","Um encontro de cidades antigas, bairros criativos, museus e vida cotidiana na capital mexicana.",("Centro Histórico e Zócalo","Chapultepec e museus","Coyoacán e seus jardins")),
-("santiago","Santiago","internacional","santiago.svg","Uma cidade com os Andes no horizonte","Combine bairros culturais, arquitetura e experiências de montanha com tempo para descanso.",("Plaza de Armas e La Moneda","Lastarria e Parque Forestal","Bellavista e Cerro San Cristóbal")),
-("salvador","Salvador","nacional","salvador.svg","História, ritmo e a baía","Cultura afro-brasileira, casas coloridas, sabores e orla: um convite para conhecer Salvador por regiões.",("Pelourinho e Terreiro de Jesus","Farol da Barra","Rio Vermelho e gastronomia")),
-("foz-do-iguacu","Foz do Iguaçu","nacional","foz-do-iguacu.svg","A força da água e da floresta","A natureza e a cultura de fronteira inspiram roteiros que respeitam tempo, clima e conservação.",("Cataratas e Parque Nacional","Marco das Três Fronteiras","Itaipu e experiências culturais")),
+("buenos-aires","Buenos Aires","internacional","buenos-aires.webp","Arquitetura, cafés e vida porteña","Uma viagem entre bairros históricos, arte e gastronomia. Explore os contrastes da capital argentina.",("Recoleta e museus","Caminito e La Boca","Palermo e seus parques")),
+("montevideo","Montevidéu","internacional","montevideo.webp","A capital à beira do Rio da Prata","Mercados, ruas antigas e a orla convidam a uma viagem sem pressa.",("Ciudad Vieja e Plaza Independencia","Mercado del Puerto","Rambla e Parque Rodó")),
+("cidade-do-mexico","Cidade do México","internacional","cidade-do-mexico.webp","Arte, história e gastronomia","Um encontro de cidades antigas, bairros criativos, museus e vida cotidiana na capital mexicana.",("Centro Histórico e Zócalo","Chapultepec e museus","Coyoacán e seus jardins")),
+("santiago","Santiago","internacional","santiago.webp","Uma cidade com os Andes no horizonte","Combine bairros culturais, arquitetura e experiências de montanha com tempo para descanso.",("Plaza de Armas e La Moneda","Lastarria e Parque Forestal","Bellavista e Cerro San Cristóbal")),
+("salvador","Salvador","nacional","salvador.webp","História, ritmo e a baía","Cultura afro-brasileira, casas coloridas, sabores e orla: um convite para conhecer Salvador por regiões.",("Pelourinho e Terreiro de Jesus","Farol da Barra","Rio Vermelho e gastronomia")),
+("foz-do-iguacu","Foz do Iguaçu","nacional","foz-do-iguacu.webp","A força da água e da floresta","A natureza e a cultura de fronteira inspiram roteiros que respeitam tempo, clima e conservação.",("Cataratas e Parque Nacional","Marco das Três Fronteiras","Itaipu e experiências culturais")),
 )
 # Manhã, tarde, noite por núcleo; agendas ilustrativas, nunca garantia de acesso.
 TRAVEL = {
@@ -33,3 +33,14 @@ SCENARIOS = (
 ("foz-do-iguacu","Natureza em família",4,4,"equilibrado"),
 ("fernando-de-noronha","Ilha e conservação",5,2,"tranquilo"),
 )
+
+# Fotografia documental; os arquivos foram convertidos em WebP, sem alterar o assunto.
+# Licenças aplicam-se às próprias imagens, não ao código do projeto.
+PHOTOS = {
+"buenos-aires": ("Caminito, bairro de La Boca em Buenos Aires","Rcidte","Domínio público","https://commons.wikimedia.org/wiki/File:Caminito.JPG","https://commons.wikimedia.org/wiki/File:Caminito.JPG"),
+"montevideo": ("Rambla de Montevidéu junto ao Rio da Prata","Todo tiempo pasado fue mejor","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Rambla_de_Montevideo,_Uruguay.jpg","https://creativecommons.org/licenses/by/2.0/"),
+"cidade-do-mexico": ("Vista aérea do Palacio de Bellas Artes, Cidade do México","Juan Carlos Gonzalez","CC0 1.0","https://commons.wikimedia.org/wiki/File:Palacio_de_Bellas_Artes_-_CDMX.jpg","https://creativecommons.org/publicdomain/zero/1.0/"),
+"santiago": ("Skyline de Santiago de Chile com os Andes ao fundo","Pablo García Saldaña","CC0 1.0","https://commons.wikimedia.org/wiki/File:Skyline_of_Santiago,_Chile.jpg","https://creativecommons.org/publicdomain/zero/1.0/"),
+"salvador": ("Casario histórico e igreja no Pelourinho, Salvador","elicrisko","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Pelourinho1-CCBY.jpg","https://creativecommons.org/licenses/by/2.0/"),
+"foz-do-iguacu": ("Cataratas do Iguaçu vistas do lado brasileiro","Flaviohmg","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Igua%C3%A7u_Falls,_Foz_do_Igua%C3%A7u,_Brazil.jpg","https://creativecommons.org/licenses/by-sa/4.0/"),
+}
