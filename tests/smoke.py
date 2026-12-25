@@ -11,10 +11,12 @@ if os.getenv("CHROMIUM_PATH"):
 destinations = {
     "india": "Índia", "new-york": "New York", "londres": "Londres", "sao-paulo": "São Paulo",
     "fernando-de-noronha": "Fernando de Noronha", "rio-de-janeiro": "Rio de Janeiro",
+    "buenos-aires": "Buenos Aires", "montevideo": "Montevidéu", "cidade-do-mexico": "Cidade do México",
+    "santiago": "Santiago", "salvador": "Salvador", "foz-do-iguacu": "Foz do Iguaçu",
 }
 with sync_playwright() as p:
     browser = p.chromium.launch(**options)
-    page = browser.new_page(viewport={"width": 1280, "height": 800})
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     page.set_default_timeout(7000)
     errors, external, failed_responses = [], [], []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
@@ -35,9 +37,9 @@ with sync_playwright() as p:
     expect(page.locator("main")).to_be_focused()
     page.get_by_role("link", name="Explorar destinos").click()
     expect(page).to_have_url(base + "/destinos/")
-    expect(page.locator(".card:visible")).to_have_count(6)
+    expect(page.locator(".card:visible")).to_have_count(12)
     page.locator("#categoria").select_option("nacional")
-    expect(page.locator(".card:visible")).to_have_count(3)
+    expect(page.locator(".card:visible")).to_have_count(5)
     page.locator("#busca").fill("sao paulo")
     expect(page.locator(".card:visible")).to_have_count(1)
     expect(page.get_by_role("heading", name="São Paulo")).to_be_visible()
@@ -82,6 +84,20 @@ with sync_playwright() as p:
     page.locator("#dias").fill("0")
     assert not page.locator("#dias").evaluate("(e) => e.validity.valid")
     page.locator("#dias").fill("5")
+    page.locator("#pessoas").fill("2")
+    page.locator("#quartos").fill("1")
+    for field,value in {"passagem":"200","hospedagem":"300","alimentacao":"100","transporte":"30","passeios":"50","extras":"100","reserva":"10"}.items():
+        page.locator("#"+field).fill(value)
+    page.get_by_role("button", name="Simular interesse e plano").click()
+    # 400 + 1200 + 1000 + 300 + 500 + 100 = 3500; 10% = 350.
+    expect(page.locator("#cost-total")).to_contain_text("3.850,00")
+    expect(page.locator("#cost-per-person")).to_contain_text("1.925,00")
+    expect(page.locator("#cost-status")).to_contain_text("faltam")
+    expect(page.locator("#plan-stages > li")).to_have_count(5)
+    expect(page.locator("#plan-stages")).to_contain_text("Paulista")
+    with page.expect_download() as download_info:
+        page.locator("#export-plan").click()
+    assert download_info.value.suggested_filename=="mkgotrip-sao-paulo.txt"
     page.go_back()
     expect(page).to_have_url(base + "/destinos/sao-paulo/")
     page.go_forward()
@@ -90,6 +106,17 @@ with sync_playwright() as p:
     expect(page.locator("#plan-title")).to_have_text("São Paulo")
     expect(page.locator("#plan-daily")).to_contain_text("500,00")
 
+    path("/roteiros/", "Roteiros para diferentes viajantes")
+    expect(page.locator(".scenario-card")).to_have_count(8)
+    page.locator(".scenario-card").filter(has_text="Escapada a dois").get_by_role("link", name="Simular roteiro").click()
+    expect(page.locator("#plan-title")).to_have_text("Buenos Aires")
+    expect(page.locator("#pessoas")).to_have_value("2")
+    expect(page.locator("#plan-stages > li")).to_have_count(5)
+    expect(page.locator("#cost-total")).not_to_have_text("Custos não informados")
+    path("/", "O mundo é seu próximo destino.")
+    expect(page.locator("#scenario-track .scenario-card")).to_have_count(8)
+    page.get_by_role("button",name="Próximo cenário").click()
+    assert page.locator("#scenario-track").evaluate("(e)=>e.scrollLeft")>0
     for slug, name in destinations.items():
         path("/destinos/" + slug + "/", name)
     path("/sobre/", "Viagens que começam com ideias")
@@ -103,11 +130,11 @@ with sync_playwright() as p:
     if os.getenv("SCREENSHOT_DIR"):
         path("/", "O mundo é seu próximo destino.")
         page.screenshot(path=os.path.join(os.environ["SCREENSHOT_DIR"], "desktop.png"), full_page=True)
-    for width in (375, 768):
+    for width in (320, 375, 768):
         page.set_viewport_size({"width": width, "height": 812})
         for route, heading in [
             ("/", "O mundo é seu próximo destino."), ("/destinos/", "Encontre seu próximo destino"),
-            ("/destinos/rio-de-janeiro/", "Rio de Janeiro"), ("/comparar/", "Compare os destinos escolhidos"),
+            ("/destinos/rio-de-janeiro/", "Rio de Janeiro"), ("/comparar/", "Compare os destinos escolhidos"), ("/roteiros/", "Roteiros para diferentes viajantes"),
             ("/planejar/", "Seu plano de viagem"), ("/sobre/", "Viagens que começam com ideias")
         ]:
             path(route, heading)
@@ -125,4 +152,4 @@ with sync_playwright() as p:
     assert not failed_responses, failed_responses
     browser.close()
 
-print("11 pages, direct URLs, filters, comparison, planner, session, mobile and no external requests: OK")
+print("18 pages, 12 destinations, 8 scenarios, itemized budget, export, carousel, filters, session, responsive and no external requests: OK")
