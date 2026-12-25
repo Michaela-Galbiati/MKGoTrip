@@ -4,7 +4,7 @@ Projeto de portfólio de Michaela Galbiati: experiência de inspiração e plane
 
 ## Identidade visual
 
-Guia de viagem editorial com fotografia em destaque, tipografia serifada, paleta azul-marinho e terracota, coleção visual de destinos e planejador inspirado em um bilhete de viagem. A identidade visual mantém a paleta e os ativos locais originais, com novos cartões de viagem, transições, carrossel horizontal acessível e respeito à preferência de movimento reduzido.
+Guia de viagem editorial com fotografia em destaque, tipografia serifada, paleta azul-marinho e terracota, coleção visual de destinos e planejador inspirado em um bilhete de viagem. A identidade visual mantém a paleta e os ativos locais originais, com novas fotografias de viagem, transições, carrossel horizontal acessível e respeito à preferência de movimento reduzido.
 
 ## Funcionalidades
 
@@ -46,7 +46,7 @@ O build gera cada rota como um diretório com seu próprio `index.html`, sem red
 - `css/portfolio.css`: layout responsivo.
 - `app.js`: filtros, seleção, simulação, carrossel, exportação e persistência de sessão.
 - `scripts/travel_data.py`: roteiros com fontes de turismo e valores hipotéticos para demonstração, não tarifários. O build produz travel-data.js.
-- `css/img/`: seis fotos locais já publicadas na versão anterior e seis cartões ilustrados SVG originais (não fotografias).
+- `css/img/`: seis fotos locais já publicadas na versão anterior e seis fotografias documentais licenciadas, convertidas em WebP; veja autores, links e licenças na seção Créditos de imagens da página Sobre e em scripts/travel_data.py.
 - `tests/smoke.py`: cenários de navegação e validação no Chromium.
 
 Os arquivos legados originais são preservados no Git, mas não são copiados para `dist/`.
@@ -65,4 +65,4 @@ Opcionalmente, `CHROMIUM_PATH=/caminho/chromium` usa um Chromium instalado e `BA
 
 ## Licença
 
-Veja [LICENSE](LICENSE). As seis imagens originais mantêm os nomes de procedência Pexels e suas respectivas condições de uso; não pertencem à licença do código.
+Veja [LICENSE](LICENSE). As seis imagens originais mantêm os nomes de procedência Pexels e suas respectivas condições de uso; não pertencem à licença do código. As seis fotografias adicionadas mantêm respectivamente as licenças de domínio público, CC BY 2.0, CC0 1.0, CC0 1.0, CC BY 2.0 e CC BY-SA 4.0 indicadas na página Sobre.

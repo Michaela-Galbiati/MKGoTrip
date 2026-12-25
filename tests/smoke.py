@@ -54,6 +54,9 @@ with sync_playwright() as p:
         expect(img).to_be_visible()
         assert img.evaluate("(img) => img.complete && img.naturalWidth > 0")
 
+    assert page.locator('.cards img[src$=".webp"]').count()==6
+    assert page.locator('.cards img[src$=".svg"]').count()==0
+    assert page.locator('.cards .photo-credit').count()==6
     page.get_by_role("button", name="Selecionar Índia para comparar").click()
     expect(page.get_by_role("button", name="Remover Índia da comparação")).to_have_attribute("aria-pressed", "true")
     page.get_by_role("button", name="Selecionar New York para comparar").click()
@@ -120,6 +123,9 @@ with sync_playwright() as p:
     for slug, name in destinations.items():
         path("/destinos/" + slug + "/", name)
     path("/sobre/", "Viagens que começam com ideias")
+    expect(page.locator("#creditos-fotos .credit-entry")).to_have_count(6)
+    expect(page.locator("#foto-foz-do-iguacu")).to_contain_text("Flaviohmg")
+    expect(page.locator("#foto-foz-do-iguacu")).to_contain_text("CC BY-SA 4.0")
     page.get_by_role("button", name="Limpar seleção e plano").click()
     expect(page.locator("#clear-status")).to_contain_text("limpos")
     path("/comparar/", "Compare os destinos escolhidos")
