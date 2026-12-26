@@ -235,3 +235,33 @@ footer{flex-direction:column}
 .credit-entry p{font-size:.87rem;color:var(--muted);overflow-wrap:anywhere}
 .credit-entry a{color:var(--accent)}
 @media(max-width:520px){.credit-entry{grid-template-columns:1fr}.credit-entry img{max-width:200px}}
+
+/* Accessible mobile navigation drawer, progressively enhanced. */
+.mg-menu-open{display:none!important}.mg-menu-layer{display:none}.mg-menu-layer[open]{display:flex}.mg-menu-layer::backdrop{background:#101623a6;backdrop-filter:blur(2px)}
+@media(max-width:800px){
+  [data-mg-menu-ready] header nav[data-mg-menu-source], [data-mg-menu-ready] header .menu-toggle,[data-mg-menu-ready] header .mobile-toggle{display:none!important}
+  .mg-menu-open{display:inline-flex!important;align-items:center;justify-content:center;gap:.55rem;border:1px solid currentColor;border-radius:9px;padding:.55rem .85rem;min-height:44px;cursor:pointer;font:inherit;font-size:.93rem;font-weight:700;color:inherit;background:transparent;margin-left:auto;white-space:nowrap}
+  .mg-menu-open svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+  .mg-menu-layer[open]{position:fixed;inset:0 auto 0 0;margin:0;max-height:100%;height:100dvh;max-width:calc(100% - 28px);width:min(360px,88vw);border:0;flex-direction:column;gap:1.2rem;padding:24px;color:var(--mg-nav-fg,#18253b);background:var(--mg-nav-bg,#fefcf9);box-shadow:14px 0 55px #0004;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;animation:mg-slide .22s ease-out}
+  .mg-menu-layer .mg-menu-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:18px;border-bottom:1px solid currentColor}
+  .mg-menu-title{font-weight:750;font-size:1.35rem;letter-spacing:-.03em}
+  .mg-menu-close{border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;width:44px;height:44px;cursor:pointer;font-size:1.6rem;line-height:1;flex:none}
+  .mg-menu-links{display:grid;gap:.35rem}
+  .mg-menu-links a,.mg-menu-links button{min-height:48px;padding:.9rem .7rem;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 15%,transparent);display:flex;align-items:center;justify-content:space-between;text-align:left;text-decoration:none;color:inherit;background:transparent;font:inherit;font-size:1rem;font-weight:650;border-radius:6px;cursor:pointer}
+  .mg-menu-links a[aria-current="page"],.mg-menu-links a:hover,.mg-menu-links button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+  .mg-menu-layer :focus-visible,.mg-menu-open:focus-visible{outline:3px solid var(--mg-nav-accent,#6ea4ec);outline-offset:3px}
+  html.mg-menu-scroll{overflow:hidden!important;overscroll-behavior:none} 
+  [data-mg-menu-ready].mg-sidebar-menu .sidebar{display:none!important}
+  [data-mg-menu-ready].mg-sidebar-menu .app{grid-template-columns:minmax(0,1fr)!important}
+  @keyframes mg-slide{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+}
+@media(prefers-reduced-motion:reduce){.mg-menu-layer[open]{animation:none}}
+
+/* Compact single-row mobile masthead; keep the original desktop layout. */
+@media(max-width:800px){
+  [data-mg-menu-ready] .header .mg-menu-open{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;margin:0 0 0 auto!important;border-radius:9px;align-self:center}
+  [data-mg-menu-ready] .header .mg-menu-open span{display:none}
+  [data-mg-menu-ready] .header .mg-menu-open svg{width:23px;height:23px;flex:none}
+  [data-mg-menu-ready] .header{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:12px;min-height:0;padding:.7rem clamp(1rem,5vw,5rem)}
+  [data-mg-menu-ready] .header .brand{flex:0 1 auto;min-width:0;font-size:clamp(1.2rem,5.2vw,1.45rem)}
+}
