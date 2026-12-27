@@ -24,6 +24,7 @@ def page(title, body, current):
     return f'''<!doctype html>
 <html lang="pt-BR">
 <head>
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="MK GO! TRIP — catálogo e planejamento demonstrativo de destinos.">
@@ -174,7 +175,7 @@ PAGES = {
 for d in DESTINATIONS:
     PAGES[f"destinos/{d[0]}/index.html"] = page(d[1], detail(d), "/destinos/")
 
-ASSETS = {"LICENSE", "app.js", "css/portfolio.css"} | {f"css/img/{d[3]}" for d in DESTINATIONS}
+ASSETS = {"favicon.png", "LICENSE", "app.js", "css/portfolio.css"} | {f"css/img/{d[3]}" for d in DESTINATIONS}
 if OUT.exists():
     shutil.rmtree(OUT)
 for filename, content in PAGES.items():
